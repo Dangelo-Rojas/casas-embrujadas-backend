@@ -48,6 +48,13 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Driver para PostgreSQL: lo usa la base de datos en la nube (Neon) cuando corre en Render -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- Swagger: documentación interactiva de la API en /swagger-ui.html -->
 		<dependency>
 			<groupId>org.springdoc</groupId>

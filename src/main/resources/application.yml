@@ -1,18 +1,20 @@
 # Puerto donde queda escuchando la API: http://localhost:8080
+# En Render el puerto lo entrega la plataforma en la variable PORT
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   application:
     name: casas-embrujadas-api
 
-  # Conexión a MySQL de Laragon (usuario root sin contraseña, igual que en FastFood).
-  # createDatabaseIfNotExist crea la base "casas_embrujadas" si todavía no existe
+  # En tu PC: MySQL de Laragon (usuario root sin contraseña).
+  # createDatabaseIfNotExist crea la base "casas_embrujadas" si todavía no existe.
+  # En Render: las variables DB_URL, DB_USER y DB_PASSWORD apuntan a PostgreSQL en Neon.
+  # Spring elige el driver solo, según si la URL empieza con jdbc:mysql o jdbc:postgresql.
   datasource:
-    url: jdbc:mysql://localhost:3306/casas_embrujadas?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
-    username: root
-    password:
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/casas_embrujadas?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
 
   jpa:
     hibernate:
@@ -41,4 +43,4 @@ jwt:
 
 # Orígenes (frontends) que pueden llamar a la API desde el navegador (CORS)
 cors:
-  origenes-permitidos: http://localhost:5173,http://localhost:4173,https://casas-embrujadas-frontend*.vercel.app
+  origenes-permitidos: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173,https://casas-embrujadas-frontend*.vercel.app}

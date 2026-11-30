@@ -100,3 +100,19 @@ src/main/java/cl/duoc/casasembrujadas/
 ## 👤 Autor
 
 **Dangelo Rojas** — Duoc UC
+
+## Despliegue en Render + Neon
+
+- **Base de datos:** PostgreSQL en [Neon](https://neon.tech).
+- **API:** [Render](https://render.com), Web Service con runtime **Docker** (usa el `Dockerfile` del repo).
+
+Variables de entorno en Render:
+
+| Variable | Valor |
+| --- | --- |
+| `DB_URL` | `jdbc:postgresql://<host-de-neon>/<base>?sslmode=require` |
+| `DB_USER` | usuario de Neon |
+| `DB_PASSWORD` | contraseña de Neon |
+| `JWT_SECRET` | clave larga y aleatoria (mínimo 32 caracteres) |
+
+Sin esas variables el backend sigue usando MySQL local (Laragon).
