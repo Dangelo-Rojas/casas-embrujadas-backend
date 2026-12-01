@@ -61,17 +61,29 @@ public class DataLoader implements CommandLineRunner {
         // el rol VENDEDOR se agregó después: si la BD ya existía, se crea solo el vendedor de prueba
         if (!usuarioRepository.existsByCorreo("vendedor@duoc.cl")) {
             cargarVendedor();
+        } else {
+            corregirClaveVendedor();
         }
     }
 
-    // Vendedor de prueba: vendedor@duoc.cl / vendedor123
+    // la primera versión usó "vendedor123" (11 caracteres), que el login del frontend no acepta (máx. 10)
+    private void corregirClaveVendedor() {
+        usuarioRepository.findByCorreo("vendedor@duoc.cl")
+                .filter(u -> passwordEncoder.matches("vendedor123", u.getContrasenaHash()))
+                .ifPresent(u -> {
+                    u.setContrasenaHash(passwordEncoder.encode("vende123"));
+                    usuarioRepository.save(u);
+                });
+    }
+
+    // Vendedor de prueba: vendedor@duoc.cl / vende123
     private void cargarVendedor() {
         Comuna santiago = comunaRepository.findByRegionCodigoOrderByNombre("metropolitana").stream()
                 .filter(c -> c.getNombre().equals("Santiago")).findFirst().orElseThrow();
         Usuario vendedor = new Usuario();
         vendedor.setNombre("Vendedor de Prueba");
         vendedor.setCorreo("vendedor@duoc.cl");
-        vendedor.setContrasenaHash(passwordEncoder.encode("vendedor123"));
+        vendedor.setContrasenaHash(passwordEncoder.encode("vende123"));
         vendedor.setComuna(santiago);
         vendedor.setRol(Rol.VENDEDOR);
         usuarioRepository.save(vendedor);
@@ -103,7 +115,7 @@ public class DataLoader implements CommandLineRunner {
 
     // Usuarios de prueba (aparecen en el manual de usuario):
     //   ADMIN    -> admin@duoc.cl     / admin123
-    //   VENDEDOR -> vendedor@duoc.cl  / vendedor123 (se crea en cargarVendedor)
+    //   VENDEDOR -> vendedor@duoc.cl  / vende123 (se crea en cargarVendedor)
     //   CLIENTE  -> cliente@gmail.com / cliente123
     private void cargarUsuarios() {
         Comuna santiago = comunaRepository.findByRegionCodigoOrderByNombre("metropolitana").stream()

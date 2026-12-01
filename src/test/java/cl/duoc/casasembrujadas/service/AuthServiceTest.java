@@ -87,9 +87,9 @@ class AuthServiceTest {
     @DisplayName("Login correcto entrega un token con el rol del usuario")
     void loginCorrectoEntregaToken() {
         when(usuarioRepository.findByCorreo("vendedor@duoc.cl"))
-                .thenReturn(Optional.of(usuario("vendedor@duoc.cl", "vendedor123", Rol.VENDEDOR)));
+                .thenReturn(Optional.of(usuario("vendedor@duoc.cl", "vende123", Rol.VENDEDOR)));
 
-        AuthResponse r = authService.login(new LoginRequest("vendedor@duoc.cl", "vendedor123"));
+        AuthResponse r = authService.login(new LoginRequest("vendedor@duoc.cl", "vende123"));
         Claims claims = jwtService.validar(r.token());
 
         assertThat(claims.get("rol")).isEqualTo("VENDEDOR");
