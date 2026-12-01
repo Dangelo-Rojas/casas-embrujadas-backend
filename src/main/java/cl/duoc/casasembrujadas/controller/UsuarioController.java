@@ -14,7 +14,7 @@ import java.util.List;
 
 // Toda la clase es solo para ADMIN: @PreAuthorize a nivel de clase aplica a todos sus métodos
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/v1/usuarios")
 @PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "Usuarios", description = "Administración de usuarios. Solo ADMIN")
 public class UsuarioController {
@@ -38,7 +38,7 @@ public class UsuarioController {
     }
 
     @PatchMapping("/{id}/rol")
-    @Operation(summary = "Cambiar rol", description = "Ejemplo: /api/usuarios/3/rol?valor=ADMIN")
+    @Operation(summary = "Cambiar rol", description = "Ejemplo: /api/v1/usuarios/3/rol?valor=ADMIN")
     public Usuario cambiarRol(@PathVariable Long id, @RequestParam Rol valor,
                               @AuthenticationPrincipal UsuarioAutenticado admin) {
         return usuarioService.cambiarRol(id, valor, admin.id());

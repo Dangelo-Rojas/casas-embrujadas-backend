@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/pedidos")
+@RequestMapping("/api/v1/pedidos")
 @Tag(name = "Pedidos", description = "Compras de los clientes")
 public class PedidoController {
 
@@ -41,15 +41,23 @@ public class PedidoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Listar todos los pedidos", description = "Solo ADMIN")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @Operation(summary = "Listar todos los pedidos (órdenes)", description = "ADMIN y VENDEDOR")
     public List<Pedido> listarTodos() {
         return pedidoService.listarTodos();
     }
 
+    // \d+ : solo números, para no confundirse con /mis-pedidos
+    @GetMapping("/{id:\\d+}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @Operation(summary = "Detalle de un pedido (orden)", description = "ADMIN y VENDEDOR. Incluye cliente, líneas y total")
+    public Pedido detalle(@PathVariable Long id) {
+        return pedidoService.buscarPorId(id);
+    }
+
     @PatchMapping("/{id}/estado")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Cambiar estado del pedido", description = "Solo ADMIN. Ejemplo: /api/pedidos/1/estado?valor=PAGADO")
+    @Operation(summary = "Cambiar estado del pedido", description = "Solo ADMIN. Ejemplo: /api/v1/pedidos/1/estado?valor=PAGADO")
     public Pedido cambiarEstado(@PathVariable Long id, @RequestParam EstadoPedido valor) {
         return pedidoService.cambiarEstado(id, valor);
     }

@@ -23,7 +23,7 @@ public class OpenApiConfig {
                         .title("API Casas Embrujadas")
                         .version("1.0.0")
                         .description("Backend de la tienda Casas Embrujadas (DSY1104 - Desarrollo FullStack II). "
-                                + "Para probar endpoints protegidos: 1) POST /api/auth/login, 2) copia el token, "
+                                + "Para probar endpoints protegidos: 1) POST /api/v1/auth/login, 2) copia el token, "
                                 + "3) botón Authorize. Usuarios de prueba: admin@duoc.cl / admin123 y cliente@gmail.com / cliente123"))
                 .components(new Components().addSecuritySchemes(ESQUEMA, new SecurityScheme()
                         .type(SecurityScheme.Type.HTTP)

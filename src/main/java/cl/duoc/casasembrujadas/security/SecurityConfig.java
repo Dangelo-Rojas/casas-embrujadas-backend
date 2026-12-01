@@ -48,22 +48,29 @@ public class SecurityConfig {
                 // documentación Swagger
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 // login, registro y renovación del token
-                .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro", "/api/auth/refresh").permitAll()
-                // lo que ve cualquier visitante: catálogo, blog, regiones
-                .requestMatchers(HttpMethod.GET, "/api/propiedades", "/api/propiedades/destacadas",
-                        "/api/propiedades/slug/**", "/api/blogs", "/api/blogs/**", "/api/regiones", "/api/regiones/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/registro", "/api/v1/auth/refresh").permitAll()
+                // lo que ve cualquier visitante: catálogo, categorías, blog, regiones
+                .requestMatchers(HttpMethod.GET, "/api/v1/propiedades", "/api/v1/propiedades/destacadas",
+                        "/api/v1/propiedades/slug/**", "/api/v1/categorias", "/api/v1/categorias/**",
+                        "/api/v1/blogs", "/api/v1/blogs/**", "/api/v1/regiones", "/api/v1/regiones/**").permitAll()
                 // el formulario de contacto no exige cuenta
-                .requestMatchers(HttpMethod.POST, "/api/contacto").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/contacto").permitAll()
                 .requestMatchers("/error").permitAll()
+                // "Mis pedidos" es de cualquier usuario con sesión (va antes de la regla de /api/v1/pedidos/*)
+                .requestMatchers(HttpMethod.GET, "/api/v1/pedidos/mis-pedidos").authenticated()
+                // VENDEDOR y ADMIN: ver la lista y el detalle de productos y de órdenes (Anexo 1)
+                .requestMatchers(HttpMethod.GET, "/api/v1/propiedades/*", "/api/v1/pedidos", "/api/v1/pedidos/*")
+                        .hasAnyRole("ADMIN", "VENDEDOR")
                 // Solo ADMIN. Se revisa AQUÍ, en el filtro, antes de llegar al controlador (y además con
-                // @PreAuthorize en cada método: doble protección). Así un cliente recibe 403 de inmediato
-                .requestMatchers(HttpMethod.GET, "/api/propiedades/*", "/api/pedidos", "/api/contacto").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/api/propiedades", "/api/blogs").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/propiedades/**", "/api/blogs/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PATCH, "/api/pedidos/**", "/api/contacto/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/propiedades/**", "/api/blogs/**", "/api/contacto/**").hasRole("ADMIN")
-                .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
-                // TODO lo demás necesita un token válido (cualquier rol): comprar, mis pedidos, /api/auth/me
+                // @PreAuthorize en cada método: doble protección). Así un cliente o vendedor recibe 403 de inmediato
+                .requestMatchers(HttpMethod.GET, "/api/v1/contacto").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/propiedades", "/api/v1/categorias", "/api/v1/blogs").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/propiedades/**", "/api/v1/categorias/**", "/api/v1/blogs/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/pedidos/**", "/api/v1/contacto/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/propiedades/**", "/api/v1/categorias/**", "/api/v1/blogs/**",
+                        "/api/v1/contacto/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/usuarios/**").hasRole("ADMIN")
+                // TODO lo demás necesita un token válido (cualquier rol): comprar, mis pedidos, /api/v1/auth/me
                 .anyRequest().authenticated())
             // respuestas JSON para 401 (sin sesión / token malo) y 403 (sesión, pero sin el rol necesario)
             .exceptionHandling(e -> e
@@ -92,7 +99,7 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> {
-            throw new UsernameNotFoundException("El login se hace en /api/auth/login");
+            throw new UsernameNotFoundException("El login se hace en /api/v1/auth/login");
         };
     }
 

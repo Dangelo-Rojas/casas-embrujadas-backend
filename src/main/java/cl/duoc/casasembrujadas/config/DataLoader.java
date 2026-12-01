@@ -3,6 +3,7 @@ package cl.duoc.casasembrujadas.config;
 import cl.duoc.casasembrujadas.model.*;
 import cl.duoc.casasembrujadas.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,7 @@ import java.util.List;
 // Son los mismos datos que el frontend tenía escritos en productos.js y blogs.js.
 // CommandLineRunner: Spring ejecuta run() automáticamente apenas termina de arrancar
 @Component
+@Order(2) // después de MigracionEsquema
 public class DataLoader implements CommandLineRunner {
 
     private final RegionRepository regionRepository;
@@ -20,17 +22,20 @@ public class DataLoader implements CommandLineRunner {
     private final PropiedadRepository propiedadRepository;
     private final BlogRepository blogRepository;
     private final UsuarioRepository usuarioRepository;
+    private final CategoriaRepository categoriaRepository;
     private final PasswordEncoder passwordEncoder;
 
     // Inyección por constructor: Spring nos entrega los repositorios ya creados
     public DataLoader(RegionRepository regionRepository, ComunaRepository comunaRepository,
                       PropiedadRepository propiedadRepository, BlogRepository blogRepository,
-                      UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+                      UsuarioRepository usuarioRepository, CategoriaRepository categoriaRepository,
+                      PasswordEncoder passwordEncoder) {
         this.regionRepository = regionRepository;
         this.comunaRepository = comunaRepository;
         this.propiedadRepository = propiedadRepository;
         this.blogRepository = blogRepository;
         this.usuarioRepository = usuarioRepository;
+        this.categoriaRepository = categoriaRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -43,17 +48,63 @@ public class DataLoader implements CommandLineRunner {
         if (propiedadRepository.count() == 0) {
             cargarPropiedades();
         }
+        // las categorías llegaron después: si no existen, se crean y se asignan a las propiedades
+        if (categoriaRepository.count() == 0) {
+            cargarCategorias();
+        }
         if (blogRepository.count() == 0) {
             cargarBlogs();
         }
         if (usuarioRepository.count() == 0) {
             cargarUsuarios();
         }
+        // el rol VENDEDOR se agregó después: si la BD ya existía, se crea solo el vendedor de prueba
+        if (!usuarioRepository.existsByCorreo("vendedor@duoc.cl")) {
+            cargarVendedor();
+        }
+    }
+
+    // Vendedor de prueba: vendedor@duoc.cl / vendedor123
+    private void cargarVendedor() {
+        Comuna santiago = comunaRepository.findByRegionCodigoOrderByNombre("metropolitana").stream()
+                .filter(c -> c.getNombre().equals("Santiago")).findFirst().orElseThrow();
+        Usuario vendedor = new Usuario();
+        vendedor.setNombre("Vendedor de Prueba");
+        vendedor.setCorreo("vendedor@duoc.cl");
+        vendedor.setContrasenaHash(passwordEncoder.encode("vendedor123"));
+        vendedor.setComuna(santiago);
+        vendedor.setRol(Rol.VENDEDOR);
+        usuarioRepository.save(vendedor);
+    }
+
+    // Categorías de productos (tabla CATEGORIA) y a qué categoría pertenece cada propiedad
+    private void cargarCategorias() {
+        Categoria mansiones = categoriaRepository.save(new Categoria("Mansiones y casonas", "Casas grandes con historia"));
+        Categoria cabanas = categoriaRepository.save(new Categoria("Cabañas", "Refugios en el bosque"));
+        Categoria faros = categoriaRepository.save(new Categoria("Faros", "Construcciones junto al mar"));
+        Categoria castillos = categoriaRepository.save(new Categoria("Castillos", "Fortalezas de piedra"));
+        Categoria edificios = categoriaRepository.save(new Categoria("Edificios abandonados", "Recintos públicos en desuso"));
+
+        java.util.Map<String, Categoria> porSlug = java.util.Map.of(
+                "mansion-victoriana", mansiones,
+                "casona-colonial", mansiones,
+                "cabana-bosque", cabanas,
+                "faro-ahogado", faros,
+                "castillo-niebla", castillos,
+                "hospital-san-judas", edificios);
+        for (Propiedad p : propiedadRepository.findAll()) {
+            Categoria c = porSlug.get(p.getSlug());
+            if (c != null && p.getCategoria() == null) {
+                p.setCategoria(c);
+                propiedadRepository.save(p);
+            }
+        }
     }
 
     // Usuarios de prueba (aparecen en el manual de usuario):
-    //   ADMIN   -> admin@duoc.cl     / admin123
-    //   CLIENTE -> cliente@gmail.com / cliente123
+    //   ADMIN    -> admin@duoc.cl     / admin123
+    //   VENDEDOR -> vendedor@duoc.cl  / vendedor123 (se crea en cargarVendedor)
+    //   CLIENTE  -> cliente@gmail.com / cliente123
     private void cargarUsuarios() {
         Comuna santiago = comunaRepository.findByRegionCodigoOrderByNombre("metropolitana").stream()
                 .filter(c -> c.getNombre().equals("Santiago")).findFirst().orElseThrow();

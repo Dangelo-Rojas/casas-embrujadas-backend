@@ -72,10 +72,14 @@ public class PedidoService {
         return pedidoRepository.findAllByOrderByFechaDesc();
     }
 
+    public Pedido buscarPorId(Long id) {
+        return pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el pedido con id " + id));
+    }
+
     @Transactional
     public Pedido cambiarEstado(Long id, EstadoPedido estado) {
-        Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el pedido con id " + id));
+        Pedido pedido = buscarPorId(id);
         if (pedido.getEstado() == EstadoPedido.CANCELADO) {
             throw new ReglaNegocioException("Un pedido cancelado no se puede modificar");
         }

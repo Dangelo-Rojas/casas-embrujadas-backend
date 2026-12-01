@@ -52,7 +52,7 @@ public class ManejadorGlobalExcepciones {
                 .body(ErrorRespuesta.de(400, "JSON inválido", "El cuerpo de la solicitud no tiene el formato esperado"));
     }
 
-    // Un parámetro de la URL con el tipo incorrecto (ej: /api/propiedades/abc cuando se espera un número)
+    // Un parámetro de la URL con el tipo incorrecto (ej: /api/v1/propiedades/abc cuando se espera un número)
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorRespuesta> tipoIncorrecto(MethodArgumentTypeMismatchException e) {
         return ResponseEntity.badRequest()

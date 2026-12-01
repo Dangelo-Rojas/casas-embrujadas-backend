@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/contacto")
+@RequestMapping("/api/v1/contacto")
 @Tag(name = "Contacto", description = "Mensajes del formulario de contacto")
 public class ContactoController {
 
@@ -38,7 +38,7 @@ public class ContactoController {
     // PATCH = actualización parcial: solo cambia el campo "leido"
     @PatchMapping("/{id}/leido")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Marcar como leído / no leído", description = "Solo ADMIN. Ejemplo: /api/contacto/1/leido?valor=true")
+    @Operation(summary = "Marcar como leído / no leído", description = "Solo ADMIN. Ejemplo: /api/v1/contacto/1/leido?valor=true")
     public MensajeContacto marcarLeido(@PathVariable Long id, @RequestParam(defaultValue = "true") boolean valor) {
         return contactoService.marcarLeido(id, valor);
     }

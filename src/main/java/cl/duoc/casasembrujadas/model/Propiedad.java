@@ -59,6 +59,12 @@ public class Propiedad {
     @Column(name = "url", nullable = false)
     private List<String> imagenes = new ArrayList<>();
 
+    // Categoría del producto (CATEGORIA en el modelo del Anexo 1). @ManyToOne: muchas propiedades
+    // comparten una categoría; la columna categoria_id guarda la clave foránea
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
+
     // aparece en "destacadas" del Home
     @Column(nullable = false)
     private boolean destacada = false;
@@ -89,6 +95,8 @@ public class Propiedad {
     public void setImagenGrande(String imagenGrande) { this.imagenGrande = imagenGrande; }
     public List<String> getImagenes() { return imagenes; }
     public void setImagenes(List<String> imagenes) { this.imagenes = imagenes; }
+    public Categoria getCategoria() { return categoria; }
+    public void setCategoria(Categoria categoria) { this.categoria = categoria; }
     public boolean isDestacada() { return destacada; }
     public void setDestacada(boolean destacada) { this.destacada = destacada; }
     public boolean isActiva() { return activa; }

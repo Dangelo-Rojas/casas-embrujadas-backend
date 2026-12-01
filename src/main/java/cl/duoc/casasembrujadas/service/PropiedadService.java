@@ -2,7 +2,9 @@ package cl.duoc.casasembrujadas.service;
 
 import cl.duoc.casasembrujadas.exception.RecursoNoEncontradoException;
 import cl.duoc.casasembrujadas.exception.ReglaNegocioException;
+import cl.duoc.casasembrujadas.model.Categoria;
 import cl.duoc.casasembrujadas.model.Propiedad;
+import cl.duoc.casasembrujadas.repository.CategoriaRepository;
 import cl.duoc.casasembrujadas.repository.PropiedadRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +17,11 @@ import java.util.List;
 public class PropiedadService {
 
     private final PropiedadRepository propiedadRepository;
+    private final CategoriaRepository categoriaRepository;
 
-    public PropiedadService(PropiedadRepository propiedadRepository) {
+    public PropiedadService(PropiedadRepository propiedadRepository, CategoriaRepository categoriaRepository) {
         this.propiedadRepository = propiedadRepository;
+        this.categoriaRepository = categoriaRepository;
     }
 
     // catálogo público: solo propiedades activas
@@ -52,6 +56,7 @@ public class PropiedadService {
             throw new ReglaNegocioException("Ya existe una propiedad con el slug " + datos.getSlug());
         }
         datos.setId(null); // el id lo genera la BD, aunque el cliente mande uno
+        datos.setCategoria(resolverCategoria(datos.getCategoria()));
         completarGaleria(datos);
         return propiedadRepository.save(datos);
     }
@@ -74,6 +79,7 @@ public class PropiedadService {
         actual.setImagenGrande(datos.getImagenGrande());
         actual.setDestacada(datos.isDestacada());
         actual.setActiva(datos.isActiva());
+        actual.setCategoria(resolverCategoria(datos.getCategoria()));
         actual.getImagenes().clear();
         actual.getImagenes().addAll(datos.getImagenes() == null ? List.of() : datos.getImagenes());
         completarGaleria(actual);
@@ -87,6 +93,15 @@ public class PropiedadService {
         // global responde 409. En ese caso el admin la puede desactivar con PUT (activa = false)
         propiedadRepository.delete(propiedad);
         propiedadRepository.flush();
+    }
+
+    // el frontend manda solo {"categoria": {"id": 3}}; aquí se busca la categoría real en la BD
+    private Categoria resolverCategoria(Categoria enviada) {
+        if (enviada == null || enviada.getId() == null) {
+            return null;
+        }
+        return categoriaRepository.findById(enviada.getId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la categoría con id " + enviada.getId()));
     }
 
     // regla: si no mandan galería, se usa la imagen grande para que el detalle siempre tenga algo que mostrar

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/blogs")
+@RequestMapping("/api/v1/blogs")
 @Tag(name = "Blog", description = "Casos curiosos (CRUD)")
 public class BlogController {
 

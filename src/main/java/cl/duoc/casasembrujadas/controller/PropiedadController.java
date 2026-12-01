@@ -15,7 +15,7 @@ import java.util.List;
 // @RestController = @Controller + @ResponseBody (lo que retorna cada método va directo al cuerpo como JSON)
 // @RequestMapping define la ruta base de todos los endpoints de esta clase
 @RestController
-@RequestMapping("/api/propiedades")
+@RequestMapping("/api/v1/propiedades")
 @Tag(name = "Propiedades", description = "Catálogo de propiedades embrujadas (CRUD)")
 public class PropiedadController {
 
@@ -25,7 +25,7 @@ public class PropiedadController {
         this.propiedadService = propiedadService;
     }
 
-    // READ: GET /api/propiedades
+    // READ: GET /api/v1/propiedades
     @GetMapping
     @Operation(summary = "Listar propiedades activas", description = "Catálogo público, ordenado por precio")
     public List<Propiedad> listarActivas() {
@@ -33,8 +33,8 @@ public class PropiedadController {
     }
 
     @GetMapping("/todas")
-    @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Listar todas las propiedades", description = "Incluye las desactivadas. Solo ADMIN")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @Operation(summary = "Listar todas las propiedades", description = "Incluye las desactivadas. ADMIN y VENDEDOR")
     public List<Propiedad> listarTodas() {
         return propiedadService.listarTodas();
     }
@@ -45,7 +45,7 @@ public class PropiedadController {
         return propiedadService.listarDestacadas();
     }
 
-    // @PathVariable toma el valor que viene en la URL: /api/propiedades/slug/faro-ahogado
+    // @PathVariable toma el valor que viene en la URL: /api/v1/propiedades/slug/faro-ahogado
     @GetMapping("/slug/{slug}")
     @Operation(summary = "Buscar propiedad por slug", description = "La usa la página de detalle del frontend")
     public Propiedad buscarPorSlug(@PathVariable String slug) {
@@ -53,13 +53,13 @@ public class PropiedadController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Buscar propiedad por id")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @Operation(summary = "Detalle de una propiedad por id", description = "ADMIN y VENDEDOR")
     public Propiedad buscarPorId(@PathVariable Long id) {
         return propiedadService.buscarPorId(id);
     }
 
-    // CREATE: POST /api/propiedades
+    // CREATE: POST /api/v1/propiedades
     // @RequestBody convierte el JSON recibido en un objeto Propiedad; @Valid aplica las validaciones de la entidad
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -68,7 +68,7 @@ public class PropiedadController {
         return ResponseEntity.status(HttpStatus.CREATED).body(propiedadService.crear(propiedad));
     }
 
-    // UPDATE: PUT /api/propiedades/{id}
+    // UPDATE: PUT /api/v1/propiedades/{id}
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Actualizar propiedad", description = "Solo ADMIN. Reemplaza todos los datos de la propiedad")
@@ -76,7 +76,7 @@ public class PropiedadController {
         return propiedadService.actualizar(id, propiedad);
     }
 
-    // DELETE: DELETE /api/propiedades/{id}
+    // DELETE: DELETE /api/v1/propiedades/{id}
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Eliminar propiedad", description = "Solo ADMIN. Responde 204; 409 si ya está en pedidos (en ese caso desactívala)")

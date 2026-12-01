@@ -40,7 +40,7 @@ public class JwtService {
         return generar(usuario, TIPO_ACCESO, duracionAccesoMs);
     }
 
-    // token largo (7 días) que SOLO sirve para pedir un token de acceso nuevo en /api/auth/refresh
+    // token largo (7 días) que SOLO sirve para pedir un token de acceso nuevo en /api/v1/auth/refresh
     public String generarTokenRefresco(Usuario usuario) {
         return generar(usuario, TIPO_REFRESCO, duracionRefrescoMs);
     }

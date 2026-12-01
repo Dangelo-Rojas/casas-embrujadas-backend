@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/regiones")
+@RequestMapping("/api/v1/regiones")
 @Tag(name = "Regiones", description = "Regiones y comunas para el formulario de registro")
 public class RegionController {
 
@@ -26,7 +26,7 @@ public class RegionController {
     }
 
     @GetMapping("/{codigo}/comunas")
-    @Operation(summary = "Comunas de una región", description = "Ejemplo: /api/regiones/nuble/comunas")
+    @Operation(summary = "Comunas de una región", description = "Ejemplo: /api/v1/regiones/nuble/comunas")
     public List<Comuna> comunas(@PathVariable String codigo) {
         return regionService.comunasDeRegion(codigo);
     }

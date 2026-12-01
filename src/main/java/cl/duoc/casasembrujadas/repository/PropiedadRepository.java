@@ -16,4 +16,7 @@ public interface PropiedadRepository extends JpaRepository<Propiedad, Long> {
 
     // destacadas del Home
     List<Propiedad> findByDestacadaTrueAndActivaTrue();
+
+    // para no borrar una categoría que todavía tiene propiedades
+    boolean existsByCategoriaId(Long categoriaId);
 }
